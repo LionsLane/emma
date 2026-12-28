@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Orb } from "@/components/Orb";
-import { IconCalendar, IconCheck, IconFolder, IconMail, IconMegaphone, IconShield, IconUsers } from "@/components/icons";
+import { IconCalendar, IconCheck, IconFolder, IconLink, IconMail, IconMegaphone, IconSearch, IconSend, IconShield, IconUsers } from "@/components/icons";
 import { PLANS, PLAN_ORDER, formatKES } from "@/lib/plans";
 import { COMPANY } from "@/lib/company";
 import { SiteFooter, SiteNav } from "./site";
@@ -17,6 +17,9 @@ const FEATURES = [
   { icon: IconMegaphone, t: "Campaigns and ad copy", d: "Budgets, audiences and ads for Meta, Google, TikTok and LinkedIn." },
   { icon: IconMail, t: "Email and WhatsApp follow-ups", d: "Sequences that bring back people who asked and went quiet." },
   { icon: IconFolder, t: "All your copy in one place", d: "Captions, scripts and blog posts, ready to reuse." },
+  { icon: IconSearch, t: "Get found on Google and AI search", d: "A website check that lists what to fix, with text you can paste in." },
+  { icon: IconSend, t: "Broadcasts and automations", d: "Group your leads, line up the messages, then send each one from your own WhatsApp or email." },
+  { icon: IconLink, t: "Smart links and QR codes", d: "See which post, poster or message brought each click." },
   { icon: IconShield, t: "Built for the Kenya Data Protection Act", d: "Consent flags on every lead. Your data stays yours." },
 ];
 
@@ -26,7 +29,7 @@ const FAQ = [
   { q: "What's a brief?", a: "Any request to EMMA: a month's calendar, a campaign, a follow-up sequence, a list of businesses to call. One brief can produce a lot of work." },
   { q: "Is my business data safe?", a: "Your workspace is private to your account. We use it only to do your work, never to train AI models, and you can export or delete it at any time." },
   { q: "Can I cancel?", a: "Any time. M-Pesa plans simply run for the 30 days you paid for. Card plans stop renewing when you cancel." },
-  { q: "Who's behind EMMA?", a: `${COMPANY.legalName}, a digital marketing agency in ${COMPANY.city}. EMMA is the product; LionsLane is the service.` },
+  { q: "Who's behind EMMA?", a: `${COMPANY.legalName}, a digital marketing agency in ${COMPANY.city}, founded by Steven Kamau Muriu. EMMA is the product; LionsLane is the service.` },
 ];
 
 // What search engines and AI assistants read about EMMA: the app, its plans, who makes it, the FAQ.
@@ -35,13 +38,14 @@ function jsonLd() {
   return {
     "@context": "https://schema.org",
     "@graph": [
-      { "@type": "Organization", "@id": "https://lionslane.co.ke/#org", name: "Lions Lane", url: "https://lionslane.co.ke/", logo: "https://lionslane.co.ke/assets/img/icon512.png" },
+      { "@type": "Organization", "@id": "https://lionslane.co.ke/#org", name: "Lions Lane", url: "https://lionslane.co.ke/", logo: "https://lionslane.co.ke/assets/img/icon512.png", founder: { "@type": "Person", name: "Steven Kamau Muriu", url: "https://www.linkedin.com/in/steven-muriu" } },
       { "@type": "WebSite", "@id": `${site}/#website`, url: `${site}/`, name: "EMMA", publisher: { "@id": "https://lionslane.co.ke/#org" }, inLanguage: "en-KE" },
       {
         "@type": "SoftwareApplication", "@id": `${site}/#app`, name: "EMMA", alternateName: "EMMA by Lions Lane", url: `${site}/`,
         applicationCategory: "BusinessApplication", operatingSystem: "Web",
         description: "An AI marketing assistant for small businesses in Kenya. It plans posts, writes them in the business's voice and drafts lead follow-ups; a person approves everything.",
         publisher: { "@id": "https://lionslane.co.ke/#org" }, inLanguage: "en-KE",
+        featureList: FEATURES.map((f) => f.t),
         offers: PLAN_ORDER.map((id) => ({ "@type": "Offer", name: `EMMA ${PLANS[id].name}`, price: String(PLANS[id].priceKES), priceCurrency: "KES" })),
       },
       { "@type": "FAQPage", "@id": `${site}/#faq`, mainEntity: FAQ.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },

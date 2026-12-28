@@ -42,7 +42,7 @@ export function Thread({ messages }: { messages: ChatMessage[] }) {
           </div>
         ),
       )}
-      <div ref={end} />
+      <div ref={end} className="chat-end" />
     </div>
   );
 }

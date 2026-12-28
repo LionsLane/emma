@@ -9,6 +9,10 @@
 - Campaigns: paid ad plans with budgets, audiences and ad copy for Meta, Google, TikTok and LinkedIn.
 - Email and WhatsApp follow-up sequences.
 - A library of all approved copy.
+- Search & AI: a website check for Google and AI assistants (AI Overviews, ChatGPT-style answers) with fixes the owner can paste in. Pro and Max also check whether AI answers name the business.
+- Audiences, automations and broadcasts: group leads, line up follow-ups and send each message from the owner's own WhatsApp, SMS or email, only to people who agreed to marketing.
+- Smart links with QR codes that count clicks by post, poster or message.
+- Lead import from CSV.
 - Results in shillings: leads, campaigns and spend in one place.
 
 ## Plans (Kenyan shillings, per month)
@@ -22,6 +26,8 @@ A brief is any request to EMMA, for example "plan my week" or "follow up the peo
 ## Facts
 
 - Made by Lions Lane, Nairobi, Kenya: https://lionslane.co.ke (about EMMA: https://lionslane.co.ke/emma)
+- Founder of Lions Lane: Steven Kamau Muriu, https://www.linkedin.com/in/steven-muriu
+- Launched on 6 November 2026.
 - The app: https://emma.lionslane.co.ke
 - Sign in with an email code, Google, or a passkey. Two-step verification is available (authenticator app or passkey).
 - EMMA runs on Claude models by Anthropic. Workspace data is not used to train AI models.

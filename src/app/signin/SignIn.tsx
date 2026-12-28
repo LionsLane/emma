@@ -4,13 +4,18 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Orb } from "@/components/Orb";
-import { CLOUD, GOOGLE_CLIENT_ID } from "@/lib/supabase/env";
+import { CLOUD, GOOGLE_CLIENT_ID, SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "@/lib/supabase/env";
 import { supabaseBrowser } from "@/lib/supabase/browser";
 
 // Only allow same-site relative redirects after sign-in (no open redirects).
 export function safeNext(raw: string | null): string {
   return raw && raw.startsWith("/") && !raw.startsWith("//") ? raw : "/app";
 }
+
+// The sign-in server can't be reached (offline, paused or down), as opposed to a wrong code.
+const DOWN = "EMMA's sign-in service can't be reached right now. Check your internet, then try again in a few minutes.";
+const unreachable = (e: { status?: number; name?: string; message?: string }) =>
+  e.name === "AuthRetryableFetchError" || e.status === 0 || (e.status ?? 200) >= 500 || /failed to fetch|network/i.test(e.message ?? "");
 
 export function SignIn() {
   const router = useRouter();
@@ -53,7 +58,7 @@ export function SignIn() {
       options: { shouldCreateUser: true, emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}` },
     });
     setBusy(false);
-    if (error) { setError(error.status === 429 ? "Too many attempts. Wait a minute and try again." : "We couldn't send a code. Check the address and try again."); return; }
+    if (error) { setError(unreachable(error) ? DOWN : error.status === 429 ? "Too many attempts. Wait a minute and try again." : "We couldn't send a code. Check the address and try again."); return; }
     setStep("code");
     setTimeout(() => codeRef.current?.focus(), 50);
   };
@@ -66,7 +71,7 @@ export function SignIn() {
     setBusy(true);
     const { error } = await sb.auth.verifyOtp({ email: email.trim(), token, type: "email" });
     setBusy(false);
-    if (error) { setError("That code didn't work. It may have expired; request a new one."); return; }
+    if (error) { setError(unreachable(error) ? DOWN : "That code didn't work. It may have expired; request a new one."); return; }
     router.replace(next);
     router.refresh();
   };
@@ -76,13 +81,16 @@ export function SignIn() {
     setBusy(true);
     const { error } = await sb.auth.signInWithPasskey();
     setBusy(false);
-    if (error) { setError("That passkey didn't work. Try again, or use an email code."); return; }
+    if (error) { setError(unreachable(error) ? DOWN : "That passkey didn't work. Try again, or use an email code."); return; }
     router.replace(next);
     router.refresh();
   };
 
   const google = async () => {
     setError(null);
+    // The redirect leaves this page, so check the server answers first; otherwise the browser shows a blank error page.
+    try { await fetch(`${SUPABASE_URL}/auth/v1/health`, { headers: { apikey: SUPABASE_PUBLISHABLE_KEY }, signal: AbortSignal.timeout(8000) }); }
+    catch { setError(DOWN); return; }
     const { error } = await sb.auth.signInWithOAuth({
       provider: "google",
       options: { redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}` },
@@ -185,7 +193,7 @@ function GoogleSignIn({ next, onError, fallback, redirect }: { next: string; onE
             if (error) {
               console.error("[emma] google id token sign-in failed", error.code ?? "", error.message);
               setState("ready");
-              onError("Google sign-in didn't finish. Try again, or use your email to get a code.");
+              onError(unreachable(error) ? DOWN : "Google sign-in didn't finish. Try again, or use your email to get a code.");
               return;
             }
             router.replace(next);

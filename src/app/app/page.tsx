@@ -51,7 +51,7 @@ export default function CommandCenter() {
 
         {!empty && <Thread messages={chat} />}
 
-        <div style={{ position: empty ? "static" : "sticky", bottom: 16, zIndex: 5 }}>
+        <div className={empty ? undefined : "composer-dock"}>
           <Composer autoFocus glow={empty} seed={seed} />
         </div>
 
