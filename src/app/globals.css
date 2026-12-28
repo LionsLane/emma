@@ -304,6 +304,15 @@ table.t { width: 100%; border-collapse: collapse; font-size: 13px; }
 .msg.user .bubble { background: color-mix(in srgb, var(--primary) 22%, transparent); border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
   padding: 10px 14px; border-radius: 16px 16px 4px 16px; white-space: pre-wrap; }
 .msg.emma .bubble { flex: 1; min-width: 0; }
+/* Edit and resend: the pencil sits under the bubble, the editor takes the row. */
+.msg.user { flex-direction: column; align-items: flex-end; gap: 4px; }
+.msg-edit { min-height: 32px; opacity: 0.7; }
+.msg-edit svg, .stopped-note svg { width: 14px; height: 14px; }
+.msg-edit:hover, .msg-edit:focus-visible { opacity: 1; }
+.msg.user.editing .bubble { width: min(680px, 100%); white-space: normal; }
+.msg.user.editing textarea { width: 100%; min-height: 72px; max-height: 260px; resize: vertical; border: 0; outline: none; background: transparent; font: inherit; color: var(--text); }
+.edit-bar { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+.stopped-note { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); padding-top: 4px; }
 .status-line { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); padding: 2px 0; }
 .status-line .spark { width: 14px; height: 14px; border-radius: 50%; background: var(--ai); flex: none; }
 .status-line.live .spark { animation: glowpulse 1.4s infinite; }
@@ -333,6 +342,35 @@ table.t { width: 100%; border-collapse: collapse; font-size: 13px; }
 .composer-bar { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
 .composer-bar .spacer { flex: 1; }
 .kbd { font-family: var(--font-mono); font-size: 11px; color: var(--faint); }
+/* Voice typing */
+.btn.mic.on { border-color: var(--risk); color: var(--risk); }
+.voice-lang { width: auto; font-size: 12.5px; padding: 5px 28px 5px 8px; }
+.voice-note { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); padding: 4px 6px; }
+.voice-note.problem { color: var(--risk); }
+.voice-note .rec { width: 8px; height: 8px; border-radius: 50%; background: var(--risk); flex: none; animation: blink 1.2s infinite; }
+.drawer .composer-bar .kbd { display: none; }
+/* Talk to EMMA: large text and targets, usable by touch, keyboard or screen reader. */
+.talk { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; padding-top: 12px; }
+.talk-status { margin: 0; font-size: 22px; font-weight: 700; }
+.talk-status.listening { color: var(--accent); }
+.talk-line { margin: 0; width: 100%; max-height: 30vh; overflow-y: auto; text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 17px; line-height: 1.55; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface-solid); }
+.talk-line.you { border-color: color-mix(in srgb, var(--primary) 50%, var(--line)); }
+.talk-who { display: block; font-size: 12px; font-weight: 700; color: var(--muted); }
+.talk-problem { margin: 0; color: var(--risk); }
+.talk-actions { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 360px; }
+/* 19px bold counts as large text, so white on the gradient meets contrast. */
+.btn.talk-main { min-height: 64px; font-size: 19px; font-weight: 700; justify-content: center; white-space: normal; }
+.btn.talk-end { min-height: 48px; justify-content: center; }
+.talk-line:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.talk-main:focus-visible, .talk-end:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.talk-settings { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.talk-settings label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); text-align: left; }
+.talk-settings .select { min-height: 44px; min-width: 150px; }
+.talk-help { color: var(--muted); font-size: 14px; line-height: 1.55; }
+.talk-help p { margin: 0 0 8px; }
+.talk-heading { display: flex; align-items: center; gap: 8px; margin: 8px 0 0; font-size: 13px; font-weight: 700; color: var(--muted); scroll-margin-top: 90px; }
+.talk-heading svg { width: 16px; height: 16px; }
+@media (max-width: 640px) { .composer-bar .kbd { display: none; } }
 .composer.glow { box-shadow: inset 0 1px 0 var(--hairline), 0 0 0 1px color-mix(in srgb, var(--ai-from) 30%, transparent), 0 20px 60px -30px var(--ai-from); }
 
 .quick { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -645,6 +683,9 @@ table.t { width: 100%; border-collapse: collapse; font-size: 13px; }
   .tabbar .on { color: var(--text); }
   .tabbar .on svg { color: var(--accent); }
   .page { padding-bottom: 96px; }
+  /* The reply box docks above the tab bar, so its buttons aren't hidden behind it. */
+  .composer-dock { bottom: calc(64px + env(safe-area-inset-bottom)); }
+  .cc .chat-end { scroll-margin-bottom: 300px; }
   .toasts { bottom: 84px; right: 16px; left: 16px; max-width: none; }
   .plans { grid-template-columns: minmax(0, 1fr); }
   .modal { top: 6vh; }

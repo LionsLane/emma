@@ -22,6 +22,8 @@ export const IconBox = base(<><path d="M21 8l-9-5-9 5 9 5 9-5z" /><path d="M3 8v
 export const IconShield = base(<><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z" /><path d="M8.5 12l2.5 2.5 4.5-5" /></>);
 export const IconSettings = base(<><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z" /></>);
 export const IconSend = base(<><path d="M5 12h13M13 6l6 6-6 6" /></>);
+export const IconMic = base(<><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21M9 21h6" /></>);
+export const IconStop = base(<rect x="6.5" y="6.5" width="11" height="11" rx="2.5" />);
 export const IconMenu = base(<><path d="M4 7h16M4 12h16M4 17h16" /></>);
 export const IconClose = base(<><path d="M6 6l12 12M18 6L6 18" /></>);
 export const IconCheck = base(<path d="M5 12.5l4.5 4.5L19 7.5" />);

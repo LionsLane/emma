@@ -70,6 +70,7 @@ Reviewed the way an attacker would look at it: who could spend our money, read s
 
 ### Browser
 - CSP (`next.config.ts`): `default-src 'self'`; scripts self + inline (Next hydration); connect-src self + Supabase; `frame-ancestors 'none'`; `form-action 'self'` + Stripe Checkout.
+- `Permissions-Policy`: camera, geolocation and payment off; microphone allowed for our own pages only, for voice typing and Talk to EMMA, and asked for only when the person presses to speak. Speech is turned into text by the browser's speech service; EMMA receives only the text sent. Replies are read by the browser's voices.
 - React escaping for all text; no `dangerouslySetInnerHTML` with model output; Markdown rendered with a safe renderer and links through `safeHref`.
 
 ### Secrets and logs

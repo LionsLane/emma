@@ -9,7 +9,7 @@ import { Orb } from "./Orb";
 import { PageSkeleton, Sheet, Sk } from "./ui";
 import { Composer, QuickCommands, Thread } from "./Chat";
 import { useHealth } from "./health";
-import { AccountMenu, BILLING_NAV, CommandPalette, JURY_NAV, NAV, PROFILE_NAV, TabBar, Toasts, UpgradeModal, UsageMeter, UserMenu } from "./Chrome";
+import { AccountMenu, BILLING_NAV, CommandPalette, JURY_NAV, NAV, PROFILE_NAV, TALK_NAV, TabBar, Toasts, UpgradeModal, UsageMeter, UserMenu } from "./Chrome";
 import { IconChat, IconClose, IconMenu, IconRefresh, IconSearch } from "./icons";
 
 // Sidebar sections (Command Center sits above them). Every NAV entry appears in exactly one group.
@@ -20,7 +20,7 @@ const NAV_GROUPS: { label: string; hrefs: string[] }[] = [
 ];
 
 const TITLES: Record<string, string> = Object.fromEntries(
-  [...NAV, JURY_NAV, PROFILE_NAV, BILLING_NAV].map((n) => [n.href, n.label]),
+  [...NAV, TALK_NAV, JURY_NAV, PROFILE_NAV, BILLING_NAV].map((n) => [n.href, n.label]),
 );
 
 export function Shell({ children }: { children: ReactNode }) {
@@ -146,6 +146,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <div className="sidebar-scroll">
           <nav className="nav" aria-label="Main">
             {link(NAV[0])}
+            {link(TALK_NAV)}
             {NAV_GROUPS.map((g) => (
               <div key={g.label} className="nav-group" role="group" aria-label={g.label}>
                 <div className="nav-label" aria-hidden="true">{g.label}</div>
@@ -172,7 +173,7 @@ export function Shell({ children }: { children: ReactNode }) {
             <span className="save-dot" aria-live="polite">{saveState === "saving" ? "Saving…" : saveState === "saved" ? "Saved" : "Not saved"}</span>
           )}
           <span className="spacer" />
-          {pathname !== "/app" && <button className="btn ai sm" onClick={() => setDrawer(true)}><IconChat />Ask EMMA</button>}
+          {pathname !== "/app" && pathname !== TALK_NAV.href && <button className="btn ai sm" onClick={() => setDrawer(true)}><IconChat />Ask EMMA</button>}
           <div className="emma-presence" title={health.connected === false ? "The server has no AI key yet" : "EMMA is ready"}>
             <Orb size={28} busy={busy} />
             <div>
@@ -185,7 +186,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <main id="main" className="page" key={pathname} tabIndex={-1}>{children}</main>
       </div>
 
-      <AskDrawer open={drawerOpen && pathname !== "/app"} onClose={() => setDrawer(false)} />
+      <AskDrawer open={drawerOpen && pathname !== "/app" && pathname !== TALK_NAV.href} onClose={() => setDrawer(false)} />
       <CommandPalette showJury={showJury} />
       <UpgradeModal />
       <TabBar />

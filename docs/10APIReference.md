@@ -19,8 +19,12 @@ All endpoints are Next.js route handlers under `src/app/api/`, Node runtime, on 
 ### `POST /api/emma` · brief EMMA
 Body (cloud):
 ```json
-{ "workspaceId": "uuid", "conversationId": "uuid (optional)", "text": "1–4000 chars" }
+{ "workspaceId": "uuid", "conversationId": "uuid (optional)", "text": "1–4000 chars",
+  "messageId": "client id of this message (optional)", "editOf": "id of an earlier message being edited (optional)",
+  "voice": "true when said in Talk to EMMA (optional)", "talkStart": "true for the first thing said in that conversation (optional)" }
 ```
+With `editOf`, the thread is copied into a new conversation up to (not including) that message and the reply continues there; the `conversation` event carries the new id.
+With `voice`, EMMA is told the reply will be read aloud (short plain sentences, no Markdown) and both messages are marked in the transcript. Demo mode accepts `voice` too.
 Body (demo mode, non-production only): `{ "text", "history": [{ "role": "user|assistant", "content" }], "workspace": { ... } }`. A `system` role or anything else is rejected (400).
 
 Stream events (`AgentEvent` in `src/lib/types.ts`):
@@ -37,6 +41,11 @@ Stream events (`AgentEvent` in `src/lib/types.ts`):
 | error | `{ type, message }` | Turn failed; nothing appended to history |
 
 Errors before streaming: 402 brief limit or read-only workspace · 403 viewer · 404 workspace/conversation · 429 a run is in progress · 503 no API key.
+
+### `POST /api/emma/stop` · stop the running reply
+Body `{}`. Marks the signed-in user's running brief (`ai_runs.stop_requested_at`); the run notices within a second, saves what it has and ends its stream normally. Returns `{ "stopping": true | false }` (false = nothing running). 404 in demo mode, where closing the connection stops the run.
+
+A connection that merely drops does not stop a cloud run: only this endpoint does.
 
 ### `POST /api/jury` · Pitch Jury (staff + Max)
 ```json

@@ -57,7 +57,7 @@ auth.users ─1:1─ profiles
 One row per AI request: user, workspace, `kind ∈ brief | jury`, model, `completed`, input/output/cache read/cache write tokens, searches, `cost_usd numeric(12,6)`, created_at. Index `(user_id, created_at desc)`. Users can read their own; only the server writes.
 
 ### ai_runs
-The one-at-a-time lock: `user_id`, `kind`, `started_at`, `finished_at`. Unique partial index `(user_id) where finished_at is null`. No client access.
+The one-at-a-time lock: `user_id`, `kind`, `started_at`, `finished_at`, `stop_requested_at` (set by the Stop button, read by the running reply). Unique partial index `(user_id) where finished_at is null`. No client access.
 
 ### conversations
 `workspace_id`, `user_id`, `title ≤ 200`, `display jsonb` (rendered transcript: text, statuses, sources, proposal ids), timestamps. Members read; server writes.

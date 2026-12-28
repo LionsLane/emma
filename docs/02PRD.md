@@ -50,6 +50,10 @@ Feature by feature. Each requirement has an ID so builders, tests and tickets ca
 - **F3.6** Usage shown as briefs left this month; at 80% a gentle upgrade prompt; at 100% the upgrade sheet.
 - **F3.7** Ask EMMA from any screen (side drawer, same thread).
 - **F3.8** Command palette (Ctrl/⌘ K): jump anywhere, run quick briefs, or type a brief directly.
+- **F3.9** Speak a brief: the mic turns speech into text in the reply box (English or Kiswahili) with the browser's speech service; the person checks it, then sends. Nothing is sent from the reply box by voice alone and no audio is stored.
+- **F3.10** Stop a reply: the partial reply and any cards already dealt are kept, and the stopped prompt opens for editing. A reply stopped before it delivered a card or about a paragraph of text doesn't count as a brief.
+- **F3.11** Edit and resend any sent prompt: it replaces that message and everything after it. History is append-only, so the server continues in a new thread copied up to that point.
+- **F3.12** Talk to EMMA (`/app/talk`), for anyone who would rather speak, including people who can't see the screen well: EMMA greets, listens until the person pauses, answers aloud and listens again. Each thing said is sent after a pause (short, long, or only on a button press), tones mark the person's turn, the person can interrupt, ask to hear it again, and end by saying goodbye or pressing Escape. The whole exchange is then in the chat as text under its own heading. Each question counts as one brief. Needs a browser with speech recognition (Chrome, Safari, Edge on a computer). Nothing is created without approval.
 
 ## F4 · Wall Planner (Content Calendar)
 - **F4.1** Month and week views; list ("dossiers") view.

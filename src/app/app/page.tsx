@@ -6,7 +6,7 @@ import { useEmma } from "@/lib/store";
 import { Composer, QuickCommands, Thread } from "@/components/Chat";
 import { Orb } from "@/components/Orb";
 import { useHealth } from "@/components/health";
-import { IconRefresh } from "@/components/icons";
+import { IconMic, IconRefresh } from "@/components/icons";
 import { shortDate } from "@/lib/metrics";
 
 function greeting(): string {
@@ -46,6 +46,7 @@ export default function CommandCenter() {
           <div className="hero">
             <Orb size={84} busy={busy} className="orb-float" />
             <h2>{greeting()}. <span className="ai-text">What are we making happen?</span></h2>
+            <Link href="/app/talk" className="btn talk-link"><IconMic />Talk to EMMA</Link>
           </div>
         )}
 
@@ -60,6 +61,7 @@ export default function CommandCenter() {
         ) : (
           <div className="row">
             <button className="btn ghost sm" onClick={newThread} disabled={busy}><IconRefresh />New thread</button>
+            <Link href="/app/talk" className="btn ghost sm"><IconMic />Talk to EMMA</Link>
             <span className="small faint">EMMA proposes; you approve. Nothing lands in the workspace without a yes.</span>
           </div>
         )}

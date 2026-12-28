@@ -12,7 +12,7 @@ import { Modal } from "./ui";
 import { QUICK_COMMANDS } from "./Chat";
 import {
   IconAlert, IconBox, IconCalendar, IconChat, IconCheck, IconClose, IconCommand, IconDashboard, IconFolder, IconGavel, IconMail,
-  IconMegaphone, IconMenu, IconSearch, IconSettings, IconShield, IconUsers, IconBolt, IconGlobe, IconLink, IconTarget, IconRefresh, IconSend,
+  IconMegaphone, IconMenu, IconSearch, IconSettings, IconShield, IconUsers, IconBolt, IconGlobe, IconLink, IconTarget, IconRefresh, IconSend, IconMic,
 } from "./icons";
 
 export const NAV = [
@@ -31,6 +31,7 @@ export const NAV = [
   { href: "/app/catalog", label: "Catalog", short: "Catalog", icon: IconBox },
   { href: "/app/roi", label: "ROI & Compliance", short: "ROI", icon: IconShield },
 ];
+export const TALK_NAV = { href: "/app/talk", label: "Talk to EMMA", short: "Talk", icon: IconMic };
 export const JURY_NAV = { href: "/app/jury", label: "Pitch Jury", short: "Jury", icon: IconGavel };
 export const PROFILE_NAV = { href: "/app/settings", label: "Business Profile", short: "Profile", icon: IconSettings };
 export const BILLING_NAV = { href: "/app/billing", label: "Plan & Billing", short: "Billing", icon: IconBolt };
@@ -80,7 +81,7 @@ export function CommandPalette({ showJury }: { showJury: boolean }) {
 
   const cmds = useMemo<Cmd[]>(() => {
     const go = (href: string) => () => { setOpen(false); router.push(href); };
-    const nav = [...NAV, ...(showJury ? [JURY_NAV] : []), PROFILE_NAV, BILLING_NAV];
+    const nav = [NAV[0], TALK_NAV, ...NAV.slice(1), ...(showJury ? [JURY_NAV] : []), PROFILE_NAV, BILLING_NAV];
     const brief = (prompt: string) => () => {
       setOpen(false);
       if (pathname !== "/app") setDrawer(true);

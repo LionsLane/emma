@@ -83,6 +83,9 @@ Layout ≥ 1440: pad + thread (8 cols) | On your desk (4 cols). Below 1440: On y
 ### S7 · Ask EMMA drawer (global, `src/components/Shell.tsx`)
 Right sheet 480px with the current thread and a compact pad. Opens from the top bar, ⌘K briefs, and every "…with EMMA" button (prefilled brief, not auto-sent unless the action says "Write this one"). Brief cards inside the drawer stamp the same way.
 
+### S7a · Talk to EMMA `/app/talk` (`src/components/Talk.tsx`)
+Orb, a large status line, the person's words and EMMA's reply as text, one large main button (Start talking · I'm done, answer me · Stop EMMA and let me talk · Speak again) and End conversation. Settings: language (English, Kiswahili), speaking speed, pause before she answers. Space interrupts, Escape ends. The status is not a live region, so a screen reader doesn't talk over EMMA; two tones mean "your turn". No drawer on this screen.
+
 ### S8 · Command palette (⌘K / Ctrl K)
 Serif placeholder *What do you need?* Groups: Go to (screens) · Ask EMMA (quick briefs) · Recent tickets · Recent planner entries. Typing a sentence and pressing Enter with no match sends it as a brief and opens the drawer. Arrow keys, Enter, Escape.
 

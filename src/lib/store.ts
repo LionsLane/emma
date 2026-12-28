@@ -7,7 +7,7 @@
 
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
-import { pushPart, type ChatMessage, type ChatPart } from "./chat";
+import { historyCut, pushPart, type ChatMessage, type ChatPart } from "./chat";
 import { applyProposal, KIND_LABEL } from "./proposals";
 import { seedWorkspace, WORKSPACE_VERSION } from "./seed";
 import { CLOUD } from "./supabase/env";
@@ -68,7 +68,12 @@ interface EmmaState {
   toast: (text: string, tone?: Toast["tone"]) => void;
   dismissToast: (id: string) => void;
 
-  send: (text: string) => Promise<void>;
+  send: (text: string, editOf?: string, opts?: { voice?: boolean; talkStart?: boolean }) => Promise<void>;
+  stop: () => void;
+  reedit: string | null; // message to reopen for editing after Stop
+  setReedit: (id: string | null) => void;
+  talkMark: string | null; // first message of the voice conversation just ended, to jump to
+  setTalkMark: (id: string | null) => void;
   newThread: () => void;
   openConversation: (id: string) => Promise<void>;
   approve: (id: string) => Promise<void>;
@@ -138,6 +143,9 @@ async function readNdjson<T>(res: Response, onEvent: (ev: T) => void) {
 async function postJson(url: string, body: unknown) {
   return fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 }
+
+// The reply being streamed, so Stop can reach it.
+let live: { ac: AbortController; emmaId: string; userId: string; stopped: boolean } | null = null;
 
 let saveTimer: ReturnType<typeof setTimeout> | null = null;
 let editSeq = 0;
@@ -271,7 +279,31 @@ export const useEmma = create<EmmaState>()(
 
         // ------------------------------------------------------------ EMMA
 
-        newThread: () => set({ chat: [], apiHistory: [], convId: null }),
+        newThread: () => set({ chat: [], apiHistory: [], convId: null, reedit: null }),
+
+        reedit: null,
+        setReedit: (id) => set({ reedit: id }),
+        talkMark: null,
+        setTalkMark: (id) => set({ talkMark: id }),
+
+        stop: () => {
+          const run = live;
+          if (!run || run.stopped) return;
+          run.stopped = true;
+          set((s) => ({ reedit: run.userId, chat: s.chat.map((m) => (m.id === run.emmaId ? { ...m, stopped: true } : m)) }));
+          if (get().mode === "demo") { run.ac.abort(); return; }
+          // Ask the server to end the reply, so it is saved properly. It may not
+          // have started yet, so try a few times; if it can't be reached, hang up.
+          void (async () => {
+            for (let i = 0; i < 8 && live === run; i++) {
+              const res = await postJson("/api/emma/stop", {}).catch(() => null);
+              if (!res?.ok) break;
+              if (((await res.json().catch(() => ({}))) as { stopping?: boolean }).stopping) return;
+              await new Promise((r) => setTimeout(r, 600));
+            }
+            if (live === run) run.ac.abort();
+          })();
+        },
 
         openConversation: async (id) => {
           const sb = supabaseBrowser();
@@ -280,29 +312,56 @@ export const useEmma = create<EmmaState>()(
           if (data) set({ convId: data.id, chat: (data.display as ChatMessage[]) ?? [] });
         },
 
-        send: async (text) => {
+        send: async (text, editOf, opts) => {
           const trimmed = text.trim();
           if (!trimmed || get().busy) return;
+          const cloud = get().mode === "cloud";
           const now = new Date().toISOString();
-          const userMsg: ChatMessage = { id: uid("m"), role: "user", parts: [{ type: "text", text: trimmed }], at: now };
-          const emmaMsg: ChatMessage = { id: uid("m"), role: "emma", parts: [], at: now };
-          set((s) => ({ busy: true, chat: [...s.chat, userMsg, emmaMsg] }));
+
+          // Editing replaces that message and everything after it. A message the
+          // server never accepted is simply dropped and sent afresh.
+          let thread = get().chat;
+          let history = get().apiHistory;
+          let replaces: string | undefined;
+          if (editOf) {
+            const at = thread.findIndex((m) => m.id === editOf && m.role === "user");
+            if (at < 0) return;
+            if (thread[at].unsent) {
+              replaces = thread[at].replaces; // a refused edit still replaces the same message
+              thread = thread.filter((_, i) => i !== at && i !== at + 1);
+            } else {
+              replaces = editOf;
+              if (!cloud) history = history.slice(0, historyCut((history as { role: string; content: unknown }[]).map((h, seq) => ({ ...h, seq })), thread, at));
+              thread = thread.slice(0, at);
+            }
+          }
+
+          const userMsg: ChatMessage = { id: uid("m"), role: "user", parts: [{ type: "text", text: trimmed }], at: now, ...(cloud ? {} : { seq: history.length }), ...(opts?.voice ? { voice: true, talkStart: opts.talkStart } : {}) };
+          const emmaMsg: ChatMessage = { id: uid("m"), role: "emma", parts: [], at: now, ...(opts?.voice ? { voice: true } : {}) };
+          const run = { ac: new AbortController(), emmaId: emmaMsg.id, userId: userMsg.id, stopped: false };
+          live = run;
+          set({ busy: true, chat: [...thread, userMsg, emmaMsg], apiHistory: history, reedit: null });
           const add = (part: ChatPart) =>
             set((s) => ({ chat: s.chat.map((m) => (m.id === emmaMsg.id ? { ...m, parts: pushPart(m.parts, part) } : m)) }));
+          const post = (body: unknown) =>
+            fetch("/api/emma", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: run.ac.signal });
 
+          let answered = false; // did the server take this message?
           try {
-            const cloud = get().mode === "cloud";
             if (cloud) await flush(); // the server reads the saved workspace
             const res = cloud
-              ? await postJson("/api/emma", { workspaceId: get().wsId, conversationId: get().convId ?? undefined, text: trimmed })
-              : await postJson("/api/emma", { text: trimmed, history: get().apiHistory, workspace: get().ws });
+              ? await post({ workspaceId: get().wsId, conversationId: get().convId ?? undefined, text: trimmed, messageId: userMsg.id, editOf: replaces, voice: opts?.voice, talkStart: opts?.talkStart })
+              : await post({ text: trimmed, history, workspace: get().ws, voice: opts?.voice });
+            answered = res.ok;
             if (!res.ok || !res.body) {
               const err = (await res.json().catch(() => ({}))) as { error?: string; upgrade?: boolean };
+              set((s) => ({ chat: s.chat.map((m) => (m.id === userMsg.id ? { ...m, unsent: true, replaces } : m)) }));
               add({ type: "error", message: err.error ?? `Request failed (${res.status})` });
               if (res.status === 402 && err.upgrade) get().openUpgrade(err.error ?? null);
               return;
             }
             await readNdjson<AgentEvent>(res, (ev) => {
+              if (run.stopped && (ev.type === "text" || ev.type === "status" || ev.type === "source")) return;
               if (ev.type === "text") add({ type: "text", text: ev.text });
               else if (ev.type === "status") add({ type: "status", label: ev.label });
               else if (ev.type === "source") add({ type: "source", title: ev.title, url: ev.url });
@@ -319,8 +378,10 @@ export const useEmma = create<EmmaState>()(
               else if (ev.type === "done" && !cloud) set((s) => ({ apiHistory: [...s.apiHistory, ...ev.messages] }));
             });
           } catch (e) {
-            add({ type: "error", message: e instanceof Error && e.name !== "TypeError" ? e.message : "Connection lost. Try again." });
+            if (!answered) set((s) => ({ chat: s.chat.map((m) => (m.id === userMsg.id ? { ...m, unsent: true, replaces } : m)) }));
+            if (!run.stopped) add({ type: "error", message: e instanceof Error && e.name !== "TypeError" ? e.message : "Connection lost. Try again." });
           } finally {
+            if (live === run) live = null;
             set({ busy: false });
           }
         },

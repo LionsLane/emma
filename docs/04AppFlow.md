@@ -14,6 +14,7 @@ What every click does and which screen comes next. No screen may be a dead end: 
 | `/auth/callback` | Google return (no UI) | Public |
 | `/app/welcome` | Onboarding | Signed in, no workspace yet |
 | `/app` | The Desk (Command Center) | Signed in |
+| `/app/talk` | Talk to EMMA (voice conversation) | Signed in |
 | `/app/dashboard` | Ledger | Signed in |
 | `/app/calendar` | Wall Planner | Signed in |
 | `/app/campaigns` | Campaigns | Signed in |
@@ -57,6 +58,7 @@ The Desk (first time): EMMA's starter brief streams; brief cards are dealt
 | **Edit** on a card | Card opens full-size with editable items | Save → back to card; Sawa from inside |
 | Source link in a note | Opens the source in a new tab | — |
 | "New thread" | Clears the pad | — |
+| Talk to EMMA | Voice conversation: speak, pause, hear the answer, repeat | End → The Desk, at the transcript |
 | Thread history (left of pad) | Opens a past thread | — |
 | On your desk → a pending card | Scrolls to that card | — |
 | On your desk → "Who to call today" item | Opens the ticket sheet | Tickets |

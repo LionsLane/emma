@@ -5,7 +5,7 @@ import { PLANS, formatKES } from "@/lib/plans";
 // Draft legal text for EMMA. Must be reviewed by a Kenyan advocate before
 // launch (see docs/15Legal.md). Business details come from COMPANY.
 
-export const UPDATED = "7 November 2026";
+export const UPDATED = "29 December 2026";
 
 const mail = (addr: string) => <a className="link" href={`mailto:${addr}`}>{addr}</a>;
 const securityContact = COMPANY.securityEmail ? mail(COMPANY.securityEmail) : "the contact details on our website";
@@ -35,6 +35,7 @@ export const DOCS: Record<string, LegalDoc> = {
           <li><b>Account</b>: your email address, name, and sign-in records. If you choose Google sign-in, Google shares your name and email address with us.</li>
           <li><b>Sign-in security</b>: the two-step verification methods you add. For an authenticator app, our sign-in provider holds the shared secret; for a passkey, only a public key is stored. Your fingerprint, face or screen lock never leaves your device. A phone number, if you add text-message codes.</li>
           <li><b>Workspace content</b>: your business profile, calendar, campaigns, leads, emails, library and notes, and your conversations with EMMA.</li>
+          <li><b>Voice</b>: if you press the microphone or use Talk to EMMA, your browser&apos;s own speech service (for example Google&apos;s in Chrome, or Apple&apos;s in Safari) turns your speech into text under that provider&apos;s terms. We receive only the resulting text (in Talk to EMMA each thing you say is sent when you pause); we do not receive or store your audio. When EMMA speaks, your device or browser reads her reply; some of those voices are online services from the browser maker, which then receive that text.</li>
           <li><b>Leads</b>: contact details you add or import from a spreadsheet, their tags, and business contact details EMMA finds in public sources (always marked unverified and without consent). Broadcasts only include leads you&apos;ve marked as agreeing to marketing. When you export an audience for Meta or Google ads, the emails and numbers are scrambled (SHA-256) on your own device before the file is made.</li>
           <li><b>Search &amp; AI</b>: the public web address you ask EMMA to audit, and the results (page title, headings, structured data, and whether AI crawlers may read the site), kept in your workspace. EMMA only reads public pages; it never logs in or reads private addresses.</li>
           <li><b>Smart links</b>: when someone opens one of your short links, we record the time, the type of device, the country, the website they came from (its name only) and an anonymous number that changes every day, so you can count visitors without anyone being identified. We don&apos;t store IP addresses for clicks and the links set no cookies.</li>

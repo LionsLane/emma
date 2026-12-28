@@ -33,3 +33,13 @@ For any AI coding agent (Claude Code, Cursor, Codex) working in this repo. The f
 - Never commit `.env*` or keys; never log secrets, tokens or full prompts.
 - Ask the owner before deploys, pushes, store submissions or sending anything.
 - Update the doc that owns a rule when you change it, then regenerate `docs/EmmaComplete.md`.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->

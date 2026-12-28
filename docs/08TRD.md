@@ -72,7 +72,8 @@ Why no component library: the Sokoni look (stamps, tickets, ruled paper) is cust
 4. Load the workspace with the **user's** client (RLS proves membership); viewers can't brief.
 5. Resolve plan → limits. Count this month's completed briefs and cost from `usage_events` (months in Africa/Nairobi). Refuse with a `quota` event if over.
 6. Acquire the run lock (`ai_runs` unique running row; stale after 5 minutes). Refuse if busy.
-7. Load prior `messages` (server only), append the user turn in memory.
+7. Load prior `messages` (server only), append the user turn in memory. When editing an earlier message, copy the history before it into a new conversation instead.
+   While the loop runs, watch `ai_runs.stop_requested_at`; on Stop, abort the model call, keep the partial reply as plain text and record what it cost.
 8. Run the tool loop with the plan's model (see 11). Tools read the server-loaded workspace and only propose.
 9. Stream NDJSON events. On success persist: new messages (append-only), proposals, display transcript, usage event. On failure: record usage (tokens were spent) with `completed=false`, append nothing to history.
 10. Release the lock in `finally`.

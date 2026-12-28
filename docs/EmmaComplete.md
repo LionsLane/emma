@@ -217,6 +217,10 @@ Feature by feature. Each requirement has an ID so builders, tests and tickets ca
 - **F3.6** Usage shown as briefs left this month; at 80% a gentle upgrade prompt; at 100% the upgrade sheet.
 - **F3.7** Ask EMMA from any screen (side drawer, same thread).
 - **F3.8** Command palette (Ctrl/⌘ K): jump anywhere, run quick briefs, or type a brief directly.
+- **F3.9** Speak a brief: the mic turns speech into text in the reply box (English or Kiswahili) with the browser's speech service; the person checks it, then sends. Nothing is sent from the reply box by voice alone and no audio is stored.
+- **F3.10** Stop a reply: the partial reply and any cards already dealt are kept, and the stopped prompt opens for editing. A reply stopped before it delivered a card or about a paragraph of text doesn't count as a brief.
+- **F3.11** Edit and resend any sent prompt: it replaces that message and everything after it. History is append-only, so the server continues in a new thread copied up to that point.
+- **F3.12** Talk to EMMA (`/app/talk`), for anyone who would rather speak, including people who can't see the screen well: EMMA greets, listens until the person pauses, answers aloud and listens again. Each thing said is sent after a pause (short, long, or only on a button press), tones mark the person's turn, the person can interrupt, ask to hear it again, and end by saying goodbye or pressing Escape. The whole exchange is then in the chat as text under its own heading. Each question counts as one brief. Needs a browser with speech recognition (Chrome, Safari, Edge on a computer). Nothing is created without approval.
 
 ### F4 · Wall Planner (Content Calendar)
 - **F4.1** Month and week views; list ("dossiers") view.
@@ -356,6 +360,7 @@ What every click does and which screen comes next. No screen may be a dead end: 
 | `/auth/callback` | Google return (no UI) | Public |
 | `/app/welcome` | Onboarding | Signed in, no workspace yet |
 | `/app` | The Desk (Command Center) | Signed in |
+| `/app/talk` | Talk to EMMA (voice conversation) | Signed in |
 | `/app/dashboard` | Ledger | Signed in |
 | `/app/calendar` | Wall Planner | Signed in |
 | `/app/campaigns` | Campaigns | Signed in |
@@ -399,6 +404,7 @@ The Desk (first time): EMMA's starter brief streams; brief cards are dealt
 | **Edit** on a card | Card opens full-size with editable items | Save → back to card; Sawa from inside |
 | Source link in a note | Opens the source in a new tab | — |
 | "New thread" | Clears the pad | — |
+| Talk to EMMA | Voice conversation: speak, pause, hear the answer, repeat | End → The Desk, at the transcript |
 | Thread history (left of pad) | Opens a past thread | — |
 | On your desk → a pending card | Scrolls to that card | — |
 | On your desk → "Who to call today" item | Opens the ticket sheet | Tickets |
@@ -999,6 +1005,9 @@ Layout ≥ 1440: pad + thread (8 cols) | On your desk (4 cols). Below 1440: On y
 #### S7 · Ask EMMA drawer (global, `src/components/Shell.tsx`)
 Right sheet 480px with the current thread and a compact pad. Opens from the top bar, ⌘K briefs, and every "…with EMMA" button (prefilled brief, not auto-sent unless the action says "Write this one"). Brief cards inside the drawer stamp the same way.
 
+#### S7a · Talk to EMMA `/app/talk` (`src/components/Talk.tsx`)
+Orb, a large status line, the person's words and EMMA's reply as text, one large main button (Start talking · I'm done, answer me · Stop EMMA and let me talk · Speak again) and End conversation. Settings: language (English, Kiswahili), speaking speed, pause before she answers. Space interrupts, Escape ends. The status is not a live region, so a screen reader doesn't talk over EMMA; two tones mean "your turn". No drawer on this screen.
+
 #### S8 · Command palette (⌘K / Ctrl K)
 Serif placeholder *What do you need?* Groups: Go to (screens) · Ask EMMA (quick briefs) · Recent tickets · Recent planner entries. Typing a sentence and pressing Enter with no match sends it as a brief and opens the drawer. Arrow keys, Enter, Escape.
 
@@ -1162,7 +1171,8 @@ Why no component library: the Sokoni look (stamps, tickets, ruled paper) is cust
 4. Load the workspace with the **user's** client (RLS proves membership); viewers can't brief.
 5. Resolve plan → limits. Count this month's completed briefs and cost from `usage_events` (months in Africa/Nairobi). Refuse with a `quota` event if over.
 6. Acquire the run lock (`ai_runs` unique running row; stale after 5 minutes). Refuse if busy.
-7. Load prior `messages` (server only), append the user turn in memory.
+7. Load prior `messages` (server only), append the user turn in memory. When editing an earlier message, copy the history before it into a new conversation instead.
+   While the loop runs, watch `ai_runs.stop_requested_at`; on Stop, abort the model call, keep the partial reply as plain text and record what it cost.
 8. Run the tool loop with the plan's model (see 11). Tools read the server-loaded workspace and only propose.
 9. Stream NDJSON events. On success persist: new messages (append-only), proposals, display transcript, usage event. On failure: record usage (tokens were spent) with `completed=false`, append nothing to history.
 10. Release the lock in `finally`.
@@ -1328,7 +1338,7 @@ auth.users ─1:1─ profiles
 One row per AI request: user, workspace, `kind ∈ brief | jury`, model, `completed`, input/output/cache read/cache write tokens, searches, `cost_usd numeric(12,6)`, created_at. Index `(user_id, created_at desc)`. Users can read their own; only the server writes.
 
 #### ai_runs
-The one-at-a-time lock: `user_id`, `kind`, `started_at`, `finished_at`. Unique partial index `(user_id) where finished_at is null`. No client access.
+The one-at-a-time lock: `user_id`, `kind`, `started_at`, `finished_at`, `stop_requested_at` (set by the Stop button, read by the running reply). Unique partial index `(user_id) where finished_at is null`. No client access.
 
 #### conversations
 `workspace_id`, `user_id`, `title ≤ 200`, `display jsonb` (rendered transcript: text, statuses, sources, proposal ids), timestamps. Members read; server writes.
@@ -1471,8 +1481,12 @@ All endpoints are Next.js route handlers under `src/app/api/`, Node runtime, on 
 #### `POST /api/emma` · brief EMMA
 Body (cloud):
 ```json
-{ "workspaceId": "uuid", "conversationId": "uuid (optional)", "text": "1–4000 chars" }
+{ "workspaceId": "uuid", "conversationId": "uuid (optional)", "text": "1–4000 chars",
+  "messageId": "client id of this message (optional)", "editOf": "id of an earlier message being edited (optional)",
+  "voice": "true when said in Talk to EMMA (optional)", "talkStart": "true for the first thing said in that conversation (optional)" }
 ```
+With `editOf`, the thread is copied into a new conversation up to (not including) that message and the reply continues there; the `conversation` event carries the new id.
+With `voice`, EMMA is told the reply will be read aloud (short plain sentences, no Markdown) and both messages are marked in the transcript. Demo mode accepts `voice` too.
 Body (demo mode, non-production only): `{ "text", "history": [{ "role": "user|assistant", "content" }], "workspace": { ... } }`. A `system` role or anything else is rejected (400).
 
 Stream events (`AgentEvent` in `src/lib/types.ts`):
@@ -1489,6 +1503,11 @@ Stream events (`AgentEvent` in `src/lib/types.ts`):
 | error | `{ type, message }` | Turn failed; nothing appended to history |
 
 Errors before streaming: 402 brief limit or read-only workspace · 403 viewer · 404 workspace/conversation · 429 a run is in progress · 503 no API key.
+
+#### `POST /api/emma/stop` · stop the running reply
+Body `{}`. Marks the signed-in user's running brief (`ai_runs.stop_requested_at`); the run notices within a second, saves what it has and ends its stream normally. Returns `{ "stopping": true | false }` (false = nothing running). 404 in demo mode, where closing the connection stops the run.
+
+A connection that merely drops does not stop a cloud run: only this endpoint does.
 
 #### `POST /api/jury` · Pitch Jury (staff + Max)
 ```json
@@ -1950,6 +1969,7 @@ Reviewed the way an attacker would look at it: who could spend our money, read s
 
 #### Browser
 - CSP (`next.config.ts`): `default-src 'self'`; scripts self + inline (Next hydration); connect-src self + Supabase; `frame-ancestors 'none'`; `form-action 'self'` + Stripe Checkout.
+- `Permissions-Policy`: camera, geolocation and payment off; microphone allowed for our own pages only, for voice typing and Talk to EMMA, and asked for only when the person presses to speak. Speech is turned into text by the browser's speech service; EMMA receives only the text sent. Replies are read by the browser's voices.
 - React escaping for all text; no `dangerouslySetInnerHTML` with model output; Markdown rendered with a safe renderer and links through `safeHref`.
 
 #### Secrets and logs
