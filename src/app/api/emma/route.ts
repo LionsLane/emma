@@ -136,6 +136,7 @@ async function cloud(req: Request) {
 
       let tokens = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, searches: 0 };
       let completed = false;
+      let stopped = false;
       const watch = setInterval(async () => {
         const { data } = await admin.from("ai_runs").select("stop_requested_at").eq("id", runId).maybeSingle();
         if (data?.stop_requested_at) stop.abort();
@@ -147,6 +148,7 @@ async function cloud(req: Request) {
         });
         clearInterval(watch); // a Stop from here on is too late to matter
         tokens = run.tokens;
+        stopped = run.stopped;
         completed = run.stopped ? countsWhenStopped(run) : run.completed && !run.refused;
 
         // Persist history (append-only). A stopped reply keeps only what was
@@ -174,7 +176,7 @@ async function cloud(req: Request) {
           })));
           if (pErr) console.error("[emma] proposals insert failed", pErr.message);
         }
-        const emmaMsg: ChatMessage = { id: crypto.randomUUID(), role: "emma", parts: emmaParts, at: now(), ...(stop.signal.aborted ? { stopped: true } : {}), ...(voice ? { voice } : {}) };
+        const emmaMsg: ChatMessage = { id: crypto.randomUUID(), role: "emma", parts: emmaParts, at: now(), ...(stopped ? { stopped } : {}), ...(voice ? { voice } : {}) };
         await admin.from("conversations").update({ display: [...display, userMsg, emmaMsg].slice(-200), updated_at: now() }).eq("id", convId);
         await recordUsage(admin, { userId: user.id, workspaceId: ws.id, kind: "brief", model: state.plan.model, completed, tokens });
         await releaseRun(admin, runId);

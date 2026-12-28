@@ -15,7 +15,7 @@ export function forSpeech(text: string, lang = "en-KE"): string {
     .replace(/https?:\/\/\S*[^\s.,;:!?)]/g, "")
     .replace(/^\s{0,3}(#{1,6}|>|[-*+])\s+/gm, "")
     .replace(/\|/g, ", ")
-    .replace(/[*`~#]|(?<![A-Za-z0-9])_+|_+(?![A-Za-z0-9])/g, "") // underscores inside words stay
+    .replace(/[*`~#]|(?<![\p{L}\p{N}_])_+|_+(?![\p{L}\p{N}_])/gu, "") // underscores inside words stay
     .replace(/[ \t]+/g, " ");
   return (lang.startsWith("en") ? clean.replace(MONEY, (_, n: string, unit?: string) => `${n}${unit ? (unit.toLowerCase() === "k" ? " thousand" : " million") : ""} shillings`) : clean).trim();
 }
