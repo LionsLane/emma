@@ -5,7 +5,6 @@
 // Vercel Web Analytics, so nothing about the visit is sent anywhere.
 // "No, thanks" is remembered too. "Cookie settings" in the footer reopens the choice.
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Analytics } from "@vercel/analytics/next";
 
@@ -97,11 +96,7 @@ export function Consent() {
       {open && (
         <div className="consent glass" role="dialog" aria-labelledby="consent-title" aria-describedby="consent-text">
           <h2 id="consent-title">Can we count visits to EMMA?</h2>
-          <div id="consent-text">
-            <p>Cookies are small files saved on your phone or computer. EMMA needs a few of them to keep you signed in, so those are always on.</p>
-            <p>If you say yes, we will also use {GA_ID ? "Google and Vercel tools" : "a Vercel tool"} to count visits and see which pages people open, so we can make EMMA better. We will not use this to show you adverts.</p>
-            <p>If you say no, EMMA works just the same. You can change your answer later with &quot;Cookie settings&quot; at the bottom of our home page. <Link href="/legal/cookies" className="link">Read more</Link></p>
-          </div>
+          <p id="consent-text">Cookies are small files that keep you signed in. If you say yes, {GA_ID ? "Google and Vercel also count" : "Vercel also counts"} visits to help us improve EMMA, never to show you adverts.</p>
           <div className="consent-actions">
             <button className="btn" onClick={() => choose("denied")}>No, thanks</button>
             <button className="btn primary" onClick={() => choose("granted")}>Yes, I agree</button>

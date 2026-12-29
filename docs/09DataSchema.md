@@ -71,6 +71,9 @@ Raw model history: `conversation_id`, `seq` (unique per conversation), `role ∈
 ### mpesa_payments
 `checkout_request_id` PK, `merchant_request_id`, `user_id`, `plan ∈ pro | max`, `amount > 0`, `phone`, `status ∈ pending | paid | failed | cancelled`, `receipt unique`, `result_desc`, timestamps. User reads own; server writes.
 
+### Storage: `backups`
+Private bucket with no policies, so only the secret key can reach it. Holds dated backup archives (code history and a data export). A copy in the same project does not protect against losing the project: keep one elsewhere too.
+
 ## 3. Security definer helpers (schema `private`, not exposed to the API)
 - `private.member_role(ws)` → role or null for `auth.uid()`.
 - `private.is_member(ws)` → boolean.
