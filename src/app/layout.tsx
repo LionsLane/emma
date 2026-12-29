@@ -40,7 +40,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${unbounded.variable} ${manrope.variable} ${jetbrains.variable}`}>
       <body>
         {children}
-        {/* All page analytics (Google and Vercel) load only after the visitor taps Allow. */}
+        {/* All page analytics (Google and Vercel) load only after the visitor taps "Yes, I agree". */}
         <Consent />
       </body>
     </html>

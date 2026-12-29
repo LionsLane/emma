@@ -1,9 +1,9 @@
 "use client";
 
 // Page analytics, only with consent (Kenya Data Protection Act 2019).
-// Until someone taps "Allow", no analytics script loads: not Google Analytics and not
+// Until someone taps "Yes, I agree", no analytics script loads: not Google Analytics and not
 // Vercel Web Analytics, so nothing about the visit is sent anywhere.
-// "No thanks" is remembered too. "Cookie settings" in the footer reopens the choice.
+// "No, thanks" is remembered too. "Cookie settings" in the footer reopens the choice.
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -70,7 +70,7 @@ export function Consent() {
     setChoice(c);
     if (c === "granted") loadAnalytics();
     else if (c === null) setOpen(true);
-    // After "No thanks", sweep up anything a script wrote before it stopped.
+    // After "No, thanks", sweep up anything a script wrote before it stopped.
     else if (GA_ID) clearAnalyticsCookies();
     const reopen = () => setOpen(true);
     window.addEventListener(OPEN, reopen);
@@ -92,16 +92,19 @@ export function Consent() {
 
   return (
     <>
-      {/* Vercel Web Analytics mounts (and injects its script) only after "Allow". */}
+      {/* Vercel Web Analytics mounts (and injects its script) only after "Yes, I agree". */}
       {choice === "granted" && <Analytics />}
       {open && (
-        <div className="consent glass" role="dialog" aria-live="polite" aria-label="Cookie choice">
-          <p className="small" style={{ margin: 0 }}>
-            May we measure visits with {GA_ID ? "Google Analytics and Vercel Web Analytics" : "Vercel Web Analytics"} to see which pages help people? Nothing loads unless you allow it. <Link href="/legal/cookies" className="link">Cookie policy</Link>
-          </p>
-          <div className="row" style={{ gap: 8, justifyContent: "flex-end" }}>
-            <button className="btn ghost sm" onClick={() => choose("denied")}>No thanks</button>
-            <button className="btn primary sm" onClick={() => choose("granted")}>Allow</button>
+        <div className="consent glass" role="dialog" aria-labelledby="consent-title" aria-describedby="consent-text">
+          <h2 id="consent-title">Can we count visits to EMMA?</h2>
+          <div id="consent-text">
+            <p>Cookies are small files saved on your phone or computer. EMMA needs a few of them to keep you signed in, so those are always on.</p>
+            <p>If you say yes, we will also use {GA_ID ? "Google and Vercel tools" : "a Vercel tool"} to count visits and see which pages people open, so we can make EMMA better. We will not use this to show you adverts.</p>
+            <p>If you say no, EMMA works just the same. You can change your answer later with &quot;Cookie settings&quot; at the bottom of our home page. <Link href="/legal/cookies" className="link">Read more</Link></p>
+          </div>
+          <div className="consent-actions">
+            <button className="btn" onClick={() => choose("denied")}>No, thanks</button>
+            <button className="btn primary" onClick={() => choose("granted")}>Yes, I agree</button>
           </div>
         </div>
       )}

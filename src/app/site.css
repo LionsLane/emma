@@ -15,7 +15,7 @@
 .site-links a:hover { color: var(--text); }
 .site main { flex: 1; }
 .site-foot { display: grid; grid-template-columns: 1fr auto auto; gap: 24px; align-items: end; padding: 32px clamp(16px, 4vw, 48px) 40px; border-top: 1px solid var(--line); margin-top: 40px; }
-.foot-links { display: flex; gap: 18px; font-size: 13px; color: var(--text-2); }
+.foot-links { display: flex; flex-wrap: wrap; gap: 10px 18px; font-size: 13px; color: var(--text-2); }
 .foot-links a:hover { color: var(--text); }
 
 /* ---------- hero ---------- */
@@ -124,3 +124,6 @@
   .legal-nav { position: static; flex-direction: row; flex-wrap: wrap; }
   .vibes { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* On a narrow phone the label wraps instead of stretching the page. */
+.hero2-copy > .chip { white-space: normal; max-width: 100%; }

@@ -140,6 +140,9 @@ export const DOCS: Record<string, LegalDoc> = {
     intro: "Which cookies and browser storage EMMA uses, and what we ask before any analytics runs.",
     body: (
       <>
+        <h2>In short</h2>
+        <p>Cookies are small files saved on your phone or computer. EMMA needs a few to keep you signed in. Counting visits is your choice: we only do it if you say yes, and EMMA works just the same if you say no. We don&apos;t use cookies to show you adverts.</p>
+
         <h2>Strictly necessary only</h2>
         <table className="legal-table">
           <thead><tr><th>Name</th><th>Type</th><th>Purpose</th><th>Lasts</th></tr></thead>
@@ -151,7 +154,7 @@ export const DOCS: Record<string, LegalDoc> = {
         <p>These are needed for the service to work, so they don&apos;t require consent.</p>
 
         <h2>Analytics cookies, only if you allow them</h2>
-        <p>We ask before any analytics runs. If you tap <b>Allow</b>, Google Analytics sets the cookies below and Vercel Web Analytics (anonymous, no cookies) counts page views, so we can see which pages help people. If you tap <b>No thanks</b>, or don&apos;t choose, neither analytics script loads and nothing about your visit is sent to either. Advertising features, Google signals and ad personalisation are switched off.</p>
+        <p>We ask before any analytics runs. If you tap <b>Yes, I agree</b>, Google Analytics sets the cookies below and Vercel Web Analytics (anonymous, no cookies) counts page views, so we can see which pages help people. If you tap <b>No, thanks</b>, or don&apos;t choose, neither analytics script loads and nothing about your visit is sent to either. Advertising features, Google signals and ad personalisation are switched off.</p>
         <table className="legal-table">
           <thead><tr><th>Name</th><th>Type</th><th>Purpose</th><th>Lasts</th></tr></thead>
           <tbody>
@@ -160,7 +163,7 @@ export const DOCS: Record<string, LegalDoc> = {
             <tr><td><code>emma-consent</code></td><td>Local storage</td><td>Remembers your cookie choice</td><td>Until you clear it</td></tr>
           </tbody>
         </table>
-        <p>You can change your mind at any time with <b>Cookie settings</b> at the bottom of our pages. Choosing No thanks stops EMMA&apos;s analytics and removes both Google Analytics cookies (<code>_ga</code> and <code>_ga_E9PQVEK9RS</code>). The Lions Lane website (lionslane.co.ke) asks its own question; if you allowed analytics there, it sets a new <code>_ga</code> on your next visit to it.</p>
+        <p>You can change your mind at any time with <b>Cookie settings</b> at the bottom of our home page. Choosing No, thanks stops EMMA&apos;s analytics and removes both Google Analytics cookies (<code>_ga</code> and <code>_ga_E9PQVEK9RS</code>). The Lions Lane website (lionslane.co.ke) asks its own question; if you allowed analytics there, it sets a new <code>_ga</code> on your next visit to it.</p>
 
         <h2>Google sign-in</h2>
         <p>Google&apos;s sign-in script loads only when you tap <b>Continue with Google</b>. Opening the sign-in page sends nothing to Google.</p>
